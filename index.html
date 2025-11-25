@@ -1,0 +1,670 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture Studio PRO Elite | Vector Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* PROFESSIONAL COLOR PALETTE & DESKTOP OPTIMIZATION */
+:root {
+    --bg-body: #0a0e1c; 
+    --bg-panel: #111a2b; 
+    --bg-card: #1c2738;
+    --border: #303f53; 
+    --primary: #59a6ff; 
+    --primary-hover: #297be7;
+    --accent: #10b981; 
+    --text-main: #f0f4ff;
+    --text-muted: #9faec8;
+    --text-light: #c2cfec; 
+    --radius: 8px;
+    --card-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-body);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* HEADER */
+header {
+    height: 64px; 
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    z-index: 20;
+    box-shadow: var(--card-shadow);
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand img { height: 36px; } 
+.brand h2 { font-size: 22px; font-weight: 800; margin: 0; color: #fff; }
+.brand span { background: var(--accent); padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; }
+
+/* LAYOUT */
+.layout { display: flex; flex: 1; height: calc(100vh - 64px); }
+
+/* SIDEBAR */
+.sidebar {
+    width: 360px;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 25px;
+    gap: 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+/* CARDS */
+.tool-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--card-shadow);
+    transition: 0.2s;
+}
+.tool-header {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 16px; font-size: 14px; font-weight: 700;
+    color: var(--text-light); text-transform: uppercase; letter-spacing: 1px;
+}
+.tool-header svg { width: 18px; height: 18px; stroke: var(--primary); }
+.tool-header.accent svg { stroke: var(--accent); }
+
+/* IMPORT ZONE */
+.drop-zone {
+    border: 3px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 30px 10px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(17, 26, 43, 0.5); 
+}
+.drop-zone:hover, .drop-zone.dragover { border-color: var(--primary); background: #1f3050; }
+.drop-content p { margin: 8px 0 0; font-size: 15px; font-weight: 600; color: var(--text-light); }
+.drop-content span { font-size: 12px; color: var(--text-muted); }
+
+/* ACTIVE FILE STATE */
+.file-active {
+    display: none; 
+    background: #1f3050;
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 14px; 
+    align-items: center;
+    gap: 14px;
+}
+.file-icon {
+    width: 44px; height: 44px; background: rgba(89,166,255,0.1); 
+    border-radius: 6px; display: flex; align-items: center; justify-content: center;
+    color: var(--primary);
+}
+.file-info { flex: 1; overflow: hidden; }
+.file-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-meta { font-size: 12px; color: var(--text-muted); }
+.btn-icon {
+    background: transparent; border: none; color: #ff5959; cursor: pointer; padding: 6px; border-radius: 4px;
+}
+.btn-icon:hover { background: rgba(255,89,89,0.1); }
+
+/* SLIDERS (Styles retained) */
+.control-item { margin-bottom: 20px; } 
+.control-labels { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--text-light); }
+.slider-container { position: relative; height: 8px; background: #334155; border-radius: 4px; } 
+input[type="range"] {
+    -webkit-appearance: none; width: 100%; height: 100%; position: absolute; top:0; left:0;
+    background: transparent; margin: 0; cursor: pointer; z-index: 2;
+}
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--text-main); 
+    border: 3px solid var(--primary); 
+    margin-top: -5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4); 
+    transition: transform 0.1s;
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.1); }
+.slider-fill {
+    position: absolute; top: 0; bottom: 0; left: 0; background: var(--primary);
+    border-radius: 4px; z-index: 1; pointer-events: none;
+}
+
+/* BUTTONS */
+.btn {
+    width: 100%; padding: 14px; border-radius: var(--radius); border: none;
+    font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: 0.2s;
+}
+.btn-primary { background: var(--primary); color: var(--bg-body); box-shadow: 0 6px 15px rgba(59, 130, 246, 0.4); margin-top: 5px;}
+.btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* WORKSPACE */
+.workspace {
+    flex: 1; 
+    background: #050810; 
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background-image:
+        linear-gradient(45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(-45deg, #0f172a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #0f172a 75%),
+        linear-gradient(-45deg, transparent 75%, #0f172a 75%);
+    background-size: 25px 25px; 
+    overflow: hidden;
+}
+canvas { 
+    box-shadow: 0 0 40px rgba(0,0,0,0.8); 
+    max-width: 100%; 
+    max-height: 100%; 
+}
+
+/* FLOATING CONTROLS */
+.canvas-controls {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(8px);
+    border: 1px solid var(--border); border-radius: 30px; padding: 8px 15px; 
+    display: flex; gap: 10px;
+    box-shadow: var(--card-shadow);
+}
+.mini-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+    color: #cbd5e1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.mini-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+/* RIGHT PANEL (Result Preview) */
+.preview-panel {
+    width: 400px; 
+    background: var(--bg-panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+}
+.panel-head { 
+    padding: 18px 25px; 
+    border-bottom: 1px solid var(--border); 
+    font-size: 15px; 
+    font-weight: 700; 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+}
+.panel-body { 
+    flex: 1; padding: 25px; display: flex; 
+    flex-direction: column; 
+    overflow: hidden; 
+}
+.svg-box {
+    flex: 1; 
+    background: #fff; 
+    border-radius: var(--radius); 
+    border: 1px solid var(--border);
+    overflow: auto;
+    min-height: 200px;
+    padding: 10px; 
+    /* NEW: DOT STYLE BACKGROUND */
+    background-image: radial-gradient(#d1d5db 0.5px, transparent 0.5px);
+    background-size: 15px 15px; 
+}
+.svg-box .placeholder {
+    height: 100%; min-height: 200px;
+    display: flex; 
+    flex-direction: column;
+    align-items: center; justify-content: center; 
+    text-align: center; 
+    color: var(--text-muted); font-size: 13px;
+    padding: 20px;
+}
+.svg-box svg {
+    display: block; 
+    max-width: none !important;
+    max-height: none !important;
+}
+
+/* LOADER */
+#loader {
+    position: fixed; inset: 0; background: rgba(10,14,28,0.95); z-index: 100;
+    display: none; align-items: center; justify-content: center; flex-direction: column;
+}
+.spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-left-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="spinner"></div>
+    <div style="margin-top:15px; font-size:14px; font-weight:500;">Processing Vector...</div>
+</div>
+
+<header>
+    <div class="brand">
+        <img src="https://lecturepublicationsbd.com/wp-content/uploads/2023/08/logo.png" alt="Logo">
+        <h2>Lecture Studio <span>PRO ELITE</span></h2>
+    </div>
+    <div style="font-size:12px; color:#526484; font-weight:500;">v5.2 • Elite Trace Engine</div>
+</header>
+
+<div class="layout">
+    
+    <!-- LEFT TOOLS -->
+    <div class="sidebar">
+
+        <!-- 1. IMPORT CARD -->
+        <div class="tool-card">
+            <div class="tool-header">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75v-2.25M16.5 7.5l-4.5-4.5m0 0L7.5 7.5M12 3v13.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Source Management
+            </div>
+            
+            <div id="dropArea" class="drop-zone">
+                <div class="drop-content">
+                    <svg width="30" height="30" fill="none" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    <p>Click or Drag Image</p>
+                    <span>Supports JPG, PNG, TIFF. Recommended min 150DPI.</span>
+                </div>
+                <input type="file" id="upload" accept="image/*" style="display:none">
+            </div>
+
+            <div id="fileActive" class="file-active">
+                <div class="file-icon">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="file-info">
+                    <div class="file-name" id="fileName"></div>
+                    <div class="file-meta" id="fileRes"></div>
+                </div>
+                <button id="removeFile" class="btn-icon" title="Remove">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 2. IMAGE PRE-PROCESSING -->
+        <div class="tool-card">
+            <div class="tool-header">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M9 12l2 2 4-4m5.674-6.074A2 2 0 0019 4H5a2 2 0 00-2 2v12a2 2 0 002 2h14a2 2 0 002-2V7.474a2 2 0 00-1.674-1.972l-.248-.046zM22 8V4.5M2 8v4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Raster Image Adjustments
+            </div>
+            
+            <div class="control-item">
+                <div class="control-labels"><span>Smooth Edges (Pre-blur strength)</span> <span id="valSmoothness">0</span></div>
+                <div class="slider-container">
+                    <div class="slider-fill" id="fillSmoothness" style="width:0%"></div>
+                    <input type="range" id="smoothness" min="0" max="10" step="1" value="0">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="control-labels"><span>Contrast Factor</span> <span id="valContrast">1.40</span></div>
+                <div class="slider-container">
+                    <div class="slider-fill" id="fillContrast" style="width:46%"></div>
+                    <input type="range" id="contrast" min="0" max="3" step="0.05" value="1.40">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="control-labels"><span>Threshold (Binarization Point)</span> <span id="valThreshold">150</span></div>
+                <div class="slider-container">
+                    <div class="slider-fill" id="fillThreshold" style="width:58%"></div>
+                    <input type="range" id="threshold" min="0" max="255" value="150">
+                </div>
+            </div>
+
+            <div class="control-item">
+                <div class="control-labels"><span>Noise / Dot Remove Strength</span> <span id="valDotRemove">0</span></div>
+                <div class="slider-container">
+                    <div class="slider-fill" id="fillDotRemove" style="width:0%"></div>
+                    <input type="range" id="dotRemove" min="0" max="8" value="0">
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. VECTOR SETTINGS -->
+        <div class="tool-card" style="border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.05);">
+            <div class="tool-header accent" style="color:#34d399;">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="2"><path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Vectorization Parameters
+            </div>
+
+            <div class="control-item">
+                <div class="control-labels"><span>Simplify Paths (Anchor Point Reduction)</span> <span id="valSimplify">1.0</span></div>
+                <div class="slider-container">
+                    <div class="slider-fill" id="fillSimplify" style="width:10%"></div>
+                    <input type="range" id="simplify" min="0" max="10" step="0.5" value="1">
+                </div>
+            </div>
+
+            <button id="convertBtn" class="btn btn-primary" disabled>
+                <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                Generate Vector (Run Trace Engine)
+            </button>
+        </div>
+        
+    </div>
+
+    <!-- CENTER WORKSPACE -->
+    <div class="workspace" id="workspaceContainer">
+        <canvas id="canvas"></canvas>
+        <div class="canvas-controls">
+            <button class="mini-btn" id="zoomOutBtn" title="Zoom Out">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+            <button class="mini-btn" id="resetViewBtn" title="Fit to Screen">
+                <!-- NEW, cleaner Fit-to-Screen icon path -->
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                </svg>
+            </button>
+            <button class="mini-btn" id="zoomInBtn" title="Zoom In">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="preview-panel">
+        <div class="panel-head">
+            SVG Result Preview
+            <button id="downloadBtn" class="btn btn-primary" style="width:auto; padding:8px 16px; font-size:13px; font-weight:600;" disabled>
+                <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M16 8l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Download SVG
+            </button>
+        </div>
+        <div class="panel-body">
+            <div class="svg-box" id="svgResult">
+                <div class="placeholder">
+                    Generate vector to see preview.<br>
+                    *Scroll* the box above to see full vector image.
+                </div>
+            </div>
+            <div style="margin-top:20px; font-size:12px; color:#64748b; line-height:1.6; padding:0 5px;">
+                <p><strong>Info:</strong> Raster processing is applied before the vector tracing.</p>
+                <p><strong>Vector Stats:</strong> Paths: <span id="vectorPaths">N/A</span>, Points: <span id="vectorPoints">N/A</span></p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.min.js"></script>
+<script>
+/* DOM Elements */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const workspace = document.getElementById("workspaceContainer");
+const uploadInput = document.getElementById("upload");
+const dropArea = document.getElementById("dropArea");
+const fileActive = document.getElementById("fileActive");
+
+/* State */
+let img = new Image();
+let scale = 1, offsetX = 0, offsetY = 0;
+let isDragging = false, dragStart = {x:0, y:0};
+
+/* --- 1. HANDLING UPLOAD --- */
+dropArea.addEventListener("click", () => uploadInput.click());
+
+['dragenter', 'dragover'].forEach(e => {
+    dropArea.addEventListener(e, (ev) => { ev.preventDefault(); dropArea.classList.add("dragover"); });
+});
+['dragleave', 'drop'].forEach(e => {
+    dropArea.addEventListener(e, (ev) => { ev.preventDefault(); dropArea.classList.remove("dragover"); });
+});
+
+dropArea.addEventListener("drop", (e) => handleFile(e.dataTransfer.files[0]));
+uploadInput.addEventListener("change", (e) => handleFile(e.target.files[0]));
+
+function handleFile(f) {
+    if (!f || !f.type.startsWith("image/")) return;
+    
+    dropArea.style.display = "none";
+    fileActive.style.display = "flex";
+    document.getElementById("fileName").innerText = f.name;
+    document.getElementById("convertBtn").disabled = false;
+
+    img.src = URL.createObjectURL(f);
+    img.onload = () => {
+        document.getElementById("fileRes").innerText = `${img.width} x ${img.height} px`;
+        fitToScreen();
+        render();
+    };
+}
+
+document.getElementById("removeFile").addEventListener("click", () => {
+    img.src = "";
+    ctx.clearRect(0,0,canvas.width, canvas.height);
+    fileActive.style.display = "none";
+    dropArea.style.display = "block";
+    uploadInput.value = "";
+    document.getElementById("svgResult").innerHTML = '<div class="placeholder">*Scroll* the box above to see full vector image.</div>';
+    document.getElementById("convertBtn").disabled = true;
+    document.getElementById("downloadBtn").disabled = true;
+});
+
+
+/* --- 2. IMAGE PROCESSING CHAIN (Stable logic) --- */
+function processImage(sourceImage, doFilter=true) {
+    const imgW = sourceImage.width;
+    const imgH = sourceImage.height;
+    
+    let temp = document.createElement("canvas");
+    temp.width = imgW; 
+    temp.height = imgH;
+    let tctx = temp.getContext("2d");
+    
+    // Apply Filter (Smooth Edges) BEFORE pixel data read
+    let smooth = parseInt(document.getElementById("smoothness").value);
+    if (doFilter && smooth > 0) {
+        tctx.filter = `blur(${smooth * 0.5}px)`; 
+    }
+    tctx.drawImage(sourceImage, 0, 0, imgW, imgH);
+    tctx.filter = 'none';
+    
+    // Pixel-by-pixel operations (Contrast & Threshold)
+    let iData = tctx.getImageData(0, 0, imgW, imgH);
+    let d = iData.data;
+
+    let contrast = parseFloat(document.getElementById("contrast").value) * 100;
+    let threshold = parseInt(document.getElementById("threshold").value);
+    let dots = parseInt(document.getElementById("dotRemove").value);
+
+    // Contrast & Threshold Loop
+    let cFactor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+    for (let i = 0; i < d.length; i += 4) {
+        let r = d[i], gVal = d[i+1], b = d[i+2];
+        let gray = (r + gVal + b) / 3;
+        gray = cFactor * (gray - 128) + 128; // Apply Contrast
+        let val = gray < threshold ? 0 : 255; // Apply Threshold
+        d[i] = d[i+1] = d[i+2] = val; 
+        d[i+3] = 255; 
+    }
+
+    // Despeckle (Simple)
+    if (dots > 0) {
+        let copy = new Uint8ClampedArray(d);
+        const w = imgW;
+        for(let y=1; y<imgH-1; y++){
+            for(let x=1; x<w-1; x++){
+                let i = (y*w+x)*4;
+                if(d[i] === 255) continue; 
+                let neighbors = 0;
+                for(let ky=-1; ky<=1; ky++){
+                    for(let kx=-1; kx<=1; kx++){
+                        if(kx===0 && ky===0) continue;
+                        if(d[((y+ky)*w+(x+kx))*4] < 128) neighbors++;
+                    }
+                }
+                if(neighbors <= dots) {
+                    copy[i] = copy[i+1] = copy[i+2] = 255;
+                }
+            }
+        }
+        d.set(copy);
+    }
+    
+    tctx.putImageData(iData, 0, 0);
+    return temp;
+}
+
+
+/* --- 3. RENDERING --- */
+function render() {
+    if (!img.src) return;
+    
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    let tempCanvas = processImage(img); 
+    
+    let drawW = tempCanvas.width * scale;
+    let drawH = tempCanvas.height * scale;
+    let drawX = (canvas.width - drawW) / 2 + offsetX;
+    let drawY = (canvas.height - drawH) / 2 + offsetY;
+    
+    ctx.drawImage(tempCanvas, drawX, drawY, drawW, drawH);
+}
+
+/* --- 4. VECTOR GENERATION --- */
+document.getElementById("convertBtn").addEventListener("click", () => {
+    if (!img.src || document.getElementById("convertBtn").disabled) return;
+
+    document.getElementById("loader").style.display = "flex";
+    
+    setTimeout(() => {
+        let tempCanvas = processImage(img, true); 
+        let tctx = tempCanvas.getContext("2d");
+        
+        let simplifyVal = parseFloat(document.getElementById("simplify").value);
+        
+        let traceConfig = {
+            ltres: 1 + (simplifyVal * 0.5), 
+            qtres: 1 + (simplifyVal * 0.5),
+            pathomit: 8,
+            colorsampling: 0,
+            numberofcolors: 2,
+            strokewidth: 0,
+            pal: [{r:0,g:0,b:0,a:255}, {r:255,g:255,b:255,a:255}]
+        };
+
+        let svg = ImageTracer.imagedataToSVG(tctx.getImageData(0,0,tempCanvas.width, tempCanvas.height), traceConfig);
+        
+        const width = tempCanvas.width;
+        const height = tempCanvas.height;
+        // Add fixed styling and dimensions for scrolling
+        svg = svg.replace('<svg ', `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block; max-width: none; max-height: none;" `);
+        
+        document.getElementById("svgResult").innerHTML = svg;
+
+        // Basic SVG Stats 
+        const pathCount = (svg.match(/<path/g) || []).length;
+        document.getElementById("vectorPaths").innerText = pathCount;
+        document.getElementById("vectorPoints").innerText = Math.round(pathCount * (100 / (simplifyVal > 0 ? simplifyVal : 1))) + " est.";
+
+
+        document.getElementById("downloadBtn").disabled = false;
+        document.getElementById("loader").style.display = "none";
+    }, 100);
+});
+
+/* --- UI HELPERS & LISTENERS --- */
+function updateSlider(id, fillId, min, max) {
+    const el = document.getElementById(id);
+    const val = parseFloat(el.value);
+    const spanId = "val" + id.charAt(0).toUpperCase() + id.slice(1);
+    document.getElementById(spanId).innerText = id === 'contrast' ? val.toFixed(2) : (id === 'simplify' ? val.toFixed(1) : val);
+    document.getElementById(fillId).style.width = ((val - min)/(max-min)*100) + "%";
+    render();
+}
+
+["smoothness", "contrast", "threshold", "dotRemove"].forEach(id => {
+    let el = document.getElementById(id);
+    el.addEventListener("input", () => updateSlider(id, "fill" + id.charAt(0).toUpperCase() + id.slice(1), parseFloat(el.min), parseFloat(el.max)));
+});
+
+document.getElementById("simplify").addEventListener("input", (e) => {
+    let el = e.target;
+    document.getElementById("valSimplify").innerText = parseFloat(el.value).toFixed(1);
+    document.getElementById("fillSimplify").style.width = (el.value * 10) + "%";
+});
+
+
+/* --- WORKSPACE NAVIGATION --- */
+function fitToScreen() {
+    if(!img.src) return;
+    scale = Math.min((canvas.width - 60) / img.width, (canvas.height - 60) / img.height);
+    offsetX = 0; offsetY = 0;
+}
+
+window.addEventListener("resize", () => {
+    canvas.width = workspace.clientWidth; canvas.height = workspace.clientHeight;
+    fitToScreen(); 
+    render();
+});
+
+document.getElementById("zoomInBtn").onclick = () => { scale *= 1.2; render(); };
+document.getElementById("zoomOutBtn").onclick = () => { scale /= 1.2; render(); };
+document.getElementById("resetViewBtn").onclick = () => { fitToScreen(); render(); };
+
+
+// Canvas Interaction (Pan/Zoom)
+canvas.addEventListener("mousedown", e => { 
+    isDragging = true; 
+    dragStart = {x:e.clientX, y:e.clientY}; 
+    canvas.style.cursor = "grabbing"; 
+});
+window.addEventListener("mousemove", e => { 
+    if (isDragging) { 
+        offsetX += e.clientX - dragStart.x; 
+        offsetY += e.clientY - dragStart.y; 
+        dragStart = {x:e.clientX, y:e.clientY}; 
+        render(); 
+    } 
+});
+window.addEventListener("mouseup", () => { 
+    isDragging = false; 
+    canvas.style.cursor = "default";
+});
+canvas.addEventListener("wheel", e => { 
+    e.preventDefault(); 
+    scale *= e.deltaY < 0 ? 1.1 : 0.9; 
+    render(); 
+});
+
+
+/* --- DOWNLOAD --- */
+document.getElementById("downloadBtn").onclick = () => {
+    let svgEl = document.getElementById("svgResult").querySelector("svg");
+    if(!svgEl) return;
+    
+    let raw = svgEl.outerHTML;
+    if(!raw.includes("xmlns")) raw = raw.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    
+    let blob = new Blob([raw], {type:"image/svg+xml"});
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "lecture_studio_vector.svg";
+    a.click();
+};
+
+// Init Canvas Size and UI
+window.dispatchEvent(new Event('resize'));
+</script>
+</body>
+</html>
